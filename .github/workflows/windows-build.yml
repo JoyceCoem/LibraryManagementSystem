@@ -1,0 +1,28 @@
+name: Build on Windows
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Install .NET Framework 4.7.2 Developer Pack
+      run: |
+        choco install netfxdevpack472 -y
+
+    - name: Install Visual Studio Build Tools (for msbuild)
+      run: |
+        choco install visualstudio2022buildtools -y --package-parameters "--add Microsoft.VisualStudio.Workload.MSBuildTools"
+
+    - name: Build solution
+      shell: powershell
+      run: |
+        msbuild LibraryManagementSystem.sln /p:Configuration=Release /m
